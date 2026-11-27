@@ -1,0 +1,92 @@
+{% extends "layout/basic.html" %}
+
+{% block content %}
+<div class="row">
+  <div class="medium-9 columns">
+    <div class="section">
+      <div class="section__header">
+        <h1 class="section__title">快速创建 Turtle 题目</h1>
+      </div>
+      <div class="section__body">
+        {% if error %}
+        <div class="message message--error">{{ error }}</div>
+        {% endif %}
+
+        <p style="color:#888;margin-bottom:16px;">
+          填好标准答案后，系统会自动写入判题引擎、checker 与 config.yaml。
+          本插件同时提供「Python 3 · Turtle」语言与运行预览。
+        </p>
+
+        <form method="post" action="{{ url('turtle_create') }}">
+          <div class="tc-row">
+            <label class="tc-label">标题 *</label>
+            <input class="textbox" name="title" value="{{ title }}" maxlength="120" required
+                   placeholder="例如：用 turtle 画一个正方形">
+          </div>
+
+          <div class="tc-row">
+            <label class="tc-label">题目 ID</label>
+            <input class="textbox" name="pid" value="{{ pid }}" maxlength="20"
+                   placeholder="可留空，系统按顺序生成">
+          </div>
+
+          <div class="tc-row tc-row--top">
+            <label class="tc-label">题面（Markdown）</label>
+            <textarea class="textbox" name="content" rows="6"
+                      placeholder="留空则使用默认题面">{{ content }}</textarea>
+          </div>
+
+          <div class="tc-row tc-row--top">
+            <label class="tc-label">标准答案 *</label>
+            <textarea class="textbox tc-code" name="answer" rows="10" required
+                      placeholder="from turtle import *
+for i in range(4):
+    fd(100)
+    left(90)">{{ answer }}</textarea>
+          </div>
+
+          <div class="tc-row">
+            <label class="tc-label">时间限制</label>
+            <input class="textbox tc-num" name="time" type="number" value="{{ time }}" min="1000" max="60000" step="500">
+            <span class="tc-unit">ms</span>
+            <label class="tc-label tc-label--inline">内存</label>
+            <input class="textbox tc-num" name="memory" type="number" value="{{ memory }}" min="64" max="2048" step="64">
+            <span class="tc-unit">MB</span>
+          </div>
+
+          <div class="tc-row">
+            <label class="tc-label">可见性</label>
+            <label class="tc-check">
+              <input type="checkbox" name="hidden" value="on" {% if hidden %}checked{% endif %}>
+              隐藏题目（不显示在题目列表）
+            </label>
+          </div>
+
+          <div class="tc-row">
+            <label class="tc-label"></label>
+            <button type="submit" class="tc-btn">创建题目</button>
+            <a class="tc-link" href="{{ url('problem_main') }}">返回题目列表</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tc-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .tc-row--top { align-items: flex-start; }
+  .tc-label { width: 110px; flex: none; color: #555; }
+  .tc-label--inline { width: auto; margin-left: 16px; }
+  .tc-row .textbox { flex: 1; max-width: 640px; }
+  .tc-code { font-family: Consolas, Menlo, monospace; font-size: 13px; line-height: 1.5; }
+  .tc-num { flex: none; width: 110px; }
+  .tc-unit { color: #888; }
+  .tc-check { display: flex; align-items: center; gap: 6px; color: #555; }
+  .tc-btn {
+    padding: 8px 22px; border: none; border-radius: 4px; cursor: pointer;
+    background: #5b8ff9; color: #fff; font-size: 14px;
+  }
+  .tc-link { color: #888; margin-left: 12px; }
+</style>
+{% endblock %}

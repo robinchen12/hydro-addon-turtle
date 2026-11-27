@@ -1,0 +1,7 @@
+{
+  "name": "turtle",
+  "version": "0.3.0",
+  "description": "Turtle 判题语言 + 题目快速创建 + turtle/pygame/tkinter 运行预览（一体化 addon）",
+  "main": "index.ts",
+  "license": "AGPL-3.0"
+}

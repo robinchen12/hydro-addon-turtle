@@ -1,0 +1,105 @@
+{% extends "layout/basic.html" %}
+
+{% block content %}
+<div class="row">
+  <div class="medium-12 columns">
+    <div class="section">
+      <div class="section__header">
+        <h1 class="section__title">程序运行预览</h1>
+      </div>
+      <div class="section__body">
+        {% if error %}
+        <div class="message message--error">{{ error }}</div>
+        {% endif %}
+
+        <p style="color:#888;margin-bottom:16px;">
+          支持 Turtle（渲染成图形）、pygame、tkinter（无头运行后截图）。
+          仅题目管理员可用。
+        </p>
+
+        <form method="post" action="{{ url('turtle_play') }}">
+          <div class="tp-row">
+            <label class="tp-label">语言</label>
+            <select class="textbox tp-select" name="lang" id="tp-lang">
+              <option value="turtle" {% if lang == 'turtle' %}selected{% endif %}>Turtle</option>
+              <option value="pygame" {% if lang == 'pygame' %}selected{% endif %}>pygame</option>
+              <option value="tkinter" {% if lang == 'tkinter' %}selected{% endif %}>tkinter</option>
+            </select>
+          </div>
+
+          <div class="tp-row tp-row--top">
+            <label class="tp-label">代码</label>
+            <textarea class="textbox tp-code" name="code" id="tp-code" rows="12"
+                      spellcheck="false">{{ code }}</textarea>
+          </div>
+
+          <div class="tp-row">
+            <label class="tp-label"></label>
+            <button type="submit" class="tp-btn">运行</button>
+          </div>
+        </form>
+
+        {% if resultHtml or stderr %}
+        <div class="tp-result-wrap">
+          <div class="tp-result-title">运行结果{% if ok %}<span class="tp-ok">成功</span>{% endif %}</div>
+          {% if resultHtml %}
+          <div class="tp-result">{{ resultHtml | safe }}</div>
+          {% endif %}
+          {% if stderr %}
+          <pre class="tp-err">{{ stderr }}</pre>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tp-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .tp-row--top { align-items: flex-start; }
+  .tp-label { width: 70px; flex: none; color: #555; }
+  .tp-select { width: 180px; flex: none; }
+  .tp-code { flex: 1; font-family: Consolas, Menlo, monospace; font-size: 13px; line-height: 1.5; }
+  .tp-btn {
+    padding: 8px 26px; border: none; border-radius: 4px; cursor: pointer;
+    background: #5b8ff9; color: #fff; font-size: 14px;
+  }
+  .tp-result-wrap { margin-top: 22px; }
+  .tp-result-title { font-weight: 600; margin-bottom: 10px; }
+  .tp-ok { margin-left: 10px; color: #2eae4e; font-weight: 400; font-size: 12px; }
+  .tp-result {
+    border: 1px solid #e3e3e3; border-radius: 6px; padding: 10px;
+    background: #fafafa; max-width: 820px;
+  }
+  .tp-canvas { max-width: 800px; }
+  .tp-img { display: block; max-width: 100%; height: auto; }
+  .tp-err {
+    margin-top: 12px; padding: 10px; background: #2b2b2b; color: #f6c;
+    border-radius: 6px; font-size: 12px; overflow: auto; max-height: 260px;
+    white-space: pre-wrap;
+  }
+</style>
+
+<script>
+(function () {
+  var samples = {
+    turtle: "from turtle import *\nfor i in range(4):\n    fd(120)\n    left(90)\nhideturtle()\n",
+    pygame: "import pygame\npygame.init()\nscreen = pygame.display.set_mode((600, 400))\nscreen.fill((240, 240, 240))\npygame.draw.circle(screen, (220, 60, 60), (300, 200), 90)\npygame.draw.rect(screen, (60, 120, 220), (80, 80, 120, 90))\npygame.display.flip()\n",
+    tkinter: "import tkinter as tk\nroot = tk.Tk()\nroot.title('Hello')\ntk.Label(root, text='Hello, tkinter', font=('Arial', 20)).pack(padx=40, pady=40)\nroot.mainloop()\n"
+  };
+  var sel = document.getElementById('tp-lang');
+  var code = document.getElementById('tp-code');
+  if (!sel || !code) return;
+  function apply() {
+    if (!code.value.trim()) code.value = samples[sel.value] || '';
+    code.placeholder = samples[sel.value] || '';
+  }
+  sel.addEventListener('change', function () {
+    code.value = samples[sel.value] || '';
+    apply();
+  });
+  apply();
+})();
+</script>
+{% endblock %}
